@@ -10,6 +10,7 @@ import { create } from "zustand";
 
 import { AgentApi } from "../api/client";
 import type { ChatMessage, Item } from "../lib/types";
+import { useTripStore } from "./tripStore";
 
 interface AgentState {
   messagesByTrip: Record<string, ChatMessage[]>;
@@ -34,21 +35,15 @@ function localId(prefix: string): string {
 }
 
 /**
- * Notify TripStore (owned by another worktree) that the agent produced a new
- * snapshot of items.  Wrapped in try/catch + variable-path dynamic-import so
- * we don't hard-couple at build time.
+ * Notify TripStore that the agent produced a new snapshot of items.
+ * tripStore now lives in the same package, so a plain static import is fine.
  */
-async function notifyTripStore(items: Item[]): Promise<void> {
+function notifyTripStore(items: Item[]): void {
   try {
-    // Variable expression keeps Vite/TS from trying to statically resolve.
-    const path = "./tripStore";
-    const mod = (await import(/* @vite-ignore */ path)) as {
-      useTripStore?: { getState?: () => { applyAgentResult?: (items: Item[]) => void } };
-    };
-    mod.useTripStore?.getState?.()?.applyAgentResult?.(items);
-  } catch {
-    // tripStore not yet wired in — silently ignore.  Other worktrees /
-    // integration builds will have it; checklist will refresh on next reload.
+    useTripStore.getState().applyAgentResult?.(items);
+  } catch (err) {
+    // Should not normally happen; log but never break the chat flow.
+    console.warn("notifyTripStore failed", err);
   }
 }
 
@@ -97,7 +92,7 @@ export const useAgentStore = create<AgentState>((set, get) => ({
       get().appendAssistant(tripId, res.reply);
       // Push the latest item snapshot into the trip store so the checklist
       // re-renders without manual refresh.
-      void notifyTripStore(res.items);
+      notifyTripStore(res.items);
     } catch (err) {
       const detail = err instanceof Error ? err.message : String(err);
       const fallback: ChatMessage = {

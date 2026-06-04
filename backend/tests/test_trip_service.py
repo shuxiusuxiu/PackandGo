@@ -73,7 +73,11 @@ def test_get_trip_404(svc):
 
 
 def test_list_trips_newest_first(svc, models):
+    import time
     a = svc.create_trip(models.TripCreate(destination="A"))
+    # created_at is second-grained, so sleep before creating b to ensure
+    # deterministic ordering (id is a UUID tiebreaker, not chronological).
+    time.sleep(1.05)
     b = svc.create_trip(models.TripCreate(destination="B"))
     rows = svc.list_trips()
     ids = [t.id for t in rows]

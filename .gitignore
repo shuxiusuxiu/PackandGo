@@ -43,3 +43,4 @@ Desktop.ini
 # === project specific ===
 backend/data/
 frontend/dist/
+.screenshots/
