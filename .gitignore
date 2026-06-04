@@ -1,0 +1,45 @@
+# === Python ===
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+*.egg
+dist/
+build/
+*.whl
+.venv/
+venv/
+env/
+
+# === Node ===
+node_modules/
+
+# === Environment / secrets ===
+.env
+.env.local
+.env.*.local
+
+# === OS generated ===
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# === IDE / Editor ===
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.claude/
+
+# === Harness runtime data (auto-generated) ===
+.events/
+.tasks/
+.team/
+.worktrees/
+.transcripts/
+
+# === project specific ===
+backend/data/
+frontend/dist/
