@@ -44,3 +44,5 @@ Desktop.ini
 backend/data/
 frontend/dist/
 .screenshots/
+.pids/
+.logs/
