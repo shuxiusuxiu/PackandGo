@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from .config import CORS_ORIGINS, IMG_DIR
-from .db import init_db
+from .db import init_db, seed_defaults
 
 logging.basicConfig(
     level=logging.INFO,
@@ -19,6 +19,7 @@ logging.basicConfig(
 
 def create_app() -> FastAPI:
     init_db()
+    seed_defaults()
 
     app = FastAPI(
         title="Travel Checklist",

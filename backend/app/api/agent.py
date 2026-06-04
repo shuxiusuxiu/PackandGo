@@ -1,18 +1,23 @@
-"""Natural-language agent endpoints (stub)."""
+"""Natural-language agent endpoints."""
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter
 
-from ..models import ChatRequest, ChatResponse, ChatMessage
+from ..models import ChatMessage, ChatRequest, ChatResponse
+from ..services import nl_agent
 
 router = APIRouter()
 
 
 @router.post("/{trip_id}/chat", response_model=ChatResponse)
 async def chat(trip_id: str, payload: ChatRequest) -> ChatResponse:
-    raise HTTPException(status_code=501, detail="not implemented yet")
+    return await nl_agent.handle_chat(
+        trip_id,
+        payload.message,
+        history_limit=payload.history_limit,
+    )
 
 
 @router.get("/{trip_id}/history", response_model=list[ChatMessage])
 async def history(trip_id: str, limit: int = 50) -> list[ChatMessage]:
-    raise HTTPException(status_code=501, detail="not implemented yet")
+    return nl_agent.list_history(trip_id, limit=limit)
