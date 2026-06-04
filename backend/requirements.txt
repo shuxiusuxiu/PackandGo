@@ -5,3 +5,8 @@ pydantic==2.9.2
 python-multipart==0.0.12
 sqlmodel==0.0.22
 python-dotenv==1.0.1
+
+# === dev / test ===
+pytest>=8.0
+pytest-asyncio>=0.23
+pytest-mock>=3.14
