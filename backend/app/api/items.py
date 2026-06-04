@@ -1,29 +1,31 @@
-"""Checklist item endpoints (stub)."""
+"""Checklist-item endpoints — pure delegation to `trip_service`."""
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter
 
 from ..models import Item, ItemCreate, ItemUpdate
+from ..services import trip_service
 
 router = APIRouter()
 
 
 @router.post("/{trip_id}", response_model=Item)
 async def add_item(trip_id: str, payload: ItemCreate) -> Item:
-    raise HTTPException(status_code=501, detail="not implemented yet")
+    return trip_service.add_item(trip_id, payload)
 
 
 @router.patch("/{trip_id}/{item_id}", response_model=Item)
 async def update_item(trip_id: str, item_id: str, payload: ItemUpdate) -> Item:
-    raise HTTPException(status_code=501, detail="not implemented yet")
+    return trip_service.update_item(trip_id, item_id, payload)
 
 
 @router.delete("/{trip_id}/{item_id}")
 async def delete_item(trip_id: str, item_id: str) -> dict:
-    raise HTTPException(status_code=501, detail="not implemented yet")
+    trip_service.delete_item(trip_id, item_id)
+    return {"ok": True, "id": item_id}
 
 
 @router.post("/{trip_id}/{item_id}/toggle", response_model=Item)
 async def toggle_item(trip_id: str, item_id: str) -> Item:
     """Toggle the `checked` flag — the workhorse called from the UI."""
-    raise HTTPException(status_code=501, detail="not implemented yet")
+    return trip_service.toggle_item(trip_id, item_id)
