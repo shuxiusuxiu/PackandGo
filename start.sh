@@ -39,9 +39,19 @@ warn()  { printf "${C_YELLOW}!${C_RESET} %s\n" "$*"; }
 die()   { printf "${C_RED}✗ %s${C_RESET}\n" "$*" >&2; exit 1; }
 
 # ---------- pre-flight ----------
-command -v python3 >/dev/null || die "未找到 python3，请先安装 Python 3.10+"
 command -v node    >/dev/null || die "未找到 node，请先安装 Node 18+"
 command -v npm     >/dev/null || die "未找到 npm，请先安装 Node.js"
+
+# ---------- resolve python ----------
+# Prefer the project's venv; fall back to system python3.
+VENV_PYTHON="$ROOT/backend/.venv/bin/python3"
+if [ -x "$VENV_PYTHON" ]; then
+  PYTHON="$VENV_PYTHON"
+  PIP="$ROOT/backend/.venv/bin/pip"
+else
+  PYTHON="$(command -v python3)" || die "未找到 python3，请先安装 Python 3.10+"
+  PIP="$PYTHON -m pip"
+fi
 
 # ---------- already-running guard ----------
 pid_alive() { local p="$1"; [ -n "$p" ] && kill -0 "$p" 2>/dev/null; }
@@ -62,14 +72,9 @@ fi
 # ---------- backend deps ----------
 if [ "$BACKEND_ALREADY" = "0" ]; then
   say "检查后端依赖……"
-  if ! python3 -c "import fastapi, uvicorn, httpx, pydantic, sqlmodel, dotenv, pytest_asyncio" 2>/dev/null; then
+  if ! $PYTHON -c "import fastapi, uvicorn, httpx, pydantic, sqlmodel, dotenv, pytest_asyncio" 2>/dev/null; then
     say "正在安装后端依赖 (pip install -r backend/requirements.txt)"
-    PIP_ARGS=""
-    # macOS Homebrew Python 默认是 externally-managed，加 --break-system-packages
-    if python3 -m pip install --help 2>&1 | grep -q -- --break-system-packages; then
-      PIP_ARGS="--break-system-packages"
-    fi
-    python3 -m pip install -q $PIP_ARGS -r backend/requirements.txt \
+    $PIP install -q -r backend/requirements.txt \
       >> "$BACKEND_LOG" 2>&1 || die "后端依赖安装失败，详见 $BACKEND_LOG"
     ok "后端依赖就绪"
   else
@@ -95,7 +100,7 @@ if [ "$BACKEND_ALREADY" = "0" ]; then
   : > "$BACKEND_LOG"
   (
     cd backend
-    nohup python3 -m uvicorn app.main:app \
+    nohup $PYTHON -m uvicorn app.main:app \
       --host 0.0.0.0 --port "$BACKEND_PORT" \
       >> "$BACKEND_LOG" 2>&1 &
     echo $! > "$BACKEND_PID_FILE"

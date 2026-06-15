@@ -521,7 +521,7 @@ OSS_SECRET_KEY = "<YOUR_OSS_SECRET_KEY>"
 
 OSS_BUCKETS_HEAD = "<YOUR_OSS_BUCKET>"
 
-OSS_ENDPOINT = "oss-cn-hangzhou.aliyuncs.com"
+OSS_ENDPOINT = "<YOUR_OSS_ENDPOINT>"
 
 上传之后，可以用<YOUR_CDN_DOMAIN>端口来访问oss资源
 
